@@ -4,52 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Service health · morning check</title>
+  <script>
+    // Apply the saved/system theme before first paint to avoid a flash.
+    document.documentElement.dataset.theme =
+      localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Service health</h1>
-      <p class="sub" id="range">Loading…</p>
+  <header class="appbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8"/>
+        <path d="M5 17h5l3-7 5 13 3-6h6"/>
+      </svg>
+      <div>
+        <h1>Service health</h1>
+        <p class="sub" id="range">Loading…</p>
+      </div>
     </div>
-    <form id="filters" class="filters" autocomplete="off">
-      <label>Service
+    <button type="button" class="icon-btn" id="theme" aria-label="Switch to dark mode" title="Toggle theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <form id="filters" class="toolbar card" autocomplete="off">
+      <label class="f-service">Service
         <select name="service" id="service"><option value="">All services</option></select>
       </label>
       <label>From <input type="date" name="from" id="from"></label>
       <label>To <input type="date" name="to" id="to"></label>
-      <label>Search <input type="search" name="q" id="q" placeholder="service or region"></label>
-      <button type="button" id="reset">Reset</button>
+      <label class="f-search">Search
+        <span class="search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" name="q" id="q" placeholder="Service or region">
+        </span>
+      </label>
+      <button type="button" id="reset" class="btn-ghost">Reset</button>
     </form>
-  </header>
 
-  <main>
-    <p id="error" class="error" hidden></p>
+    <p id="error" class="error" role="alert" hidden></p>
 
-    <section aria-labelledby="alerts-h">
-      <h2 id="alerts-h" class="visually-hidden">What needs attention</h2>
-      <div id="alerts"></div>
+    <section id="hero" class="hero card skeleton" aria-live="polite"></section>
+
+    <section class="tiles" id="tiles" aria-label="Key numbers">
+      <div class="tile card skeleton"></div><div class="tile card skeleton"></div><div class="tile card skeleton"></div>
     </section>
 
-    <section class="tiles" id="tiles" aria-label="Key numbers"></section>
-
-    <section>
-      <h2>Services <span class="hint">sorted by severity · click a row to focus</span></h2>
-      <div class="table-wrap"><table id="services"></table></div>
+    <section class="card">
+      <div class="card-head">
+        <h2>Services</h2>
+        <span class="hint">Worst first · click a row to focus</span>
+      </div>
+      <div class="table-wrap"><table id="services" class="svc-table"></table></div>
     </section>
 
-    <section id="daily-section" hidden>
-      <h2 id="daily-h">Daily</h2>
+    <section id="daily-section" class="card" hidden>
+      <div class="card-head">
+        <h2 id="daily-h">Daily</h2>
+        <button type="button" class="btn-ghost" id="clear-focus">Show all services</button>
+      </div>
       <div class="table-wrap"><table id="daily"></table></div>
     </section>
 
-    <section>
+    <section class="card notes">
       <details id="notes">
-        <summary>Data notes: <span id="notes-count">…</span> fixes applied to the raw file</summary>
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>
+          Data notes <span class="badge" id="notes-count">…</span>
+          <span class="hint">fixes applied to the raw file before any number on this page</span>
+        </summary>
         <ul id="notes-list"></ul>
       </details>
     </section>
+
+    <footer>Source: <code>data/service-usage.json</code> · trends compare the last 7 days with the days before them</footer>
   </main>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
   <script src="/app.js"></script>
 </body>
 </html>

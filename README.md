@@ -14,19 +14,25 @@ There are no dependencies. You need Node and nothing else.
 
 ## What's on the page, top to bottom
 
-1. **Alert banner.** Any service whose error rate or p95 rose 1.5× or more in
-   the last 7 days compared with the days before. Click an alert to focus on that service.
-2. **Three numbers:**
-   - *Services needing attention*: how many need a decision today, and which ones.
+1. **Headline card.** A plain-English sentence about the worst service ("Search is
+   getting worse. Since Oct 24, error rate is up 3.9×…") with a trend chart. The
+   chart shades the last 7 days, draws a dashed line at the earlier average, and has a hover
+   crosshair. One button focuses on that service. If nothing is worse, the card says so.
+2. **Three numbers**, each with a coloured change chip:
+   - *Needs attention*: how many services need a decision today, and which ones.
    - *Error rate*: last 7 days against before, across the fleet or the filtered services.
    - *Spend per day*: last 7 days against before, plus total spend in the selected range.
-3. **Services table**, worst first, with a sparkline for daily error rate and one for p95. The dashed
-   line marks where the "last 7 days" window starts. Hover a point to see its value.
-   Click a row to see a **day-by-day table** for that service.
+3. **Services table**, worst first, with a sparkline for daily error rate and one for p95. The shaded
+   band is the "last 7 days" window. Click a row to see a **day-by-day table** for that service.
 4. **Data notes**: every fix applied to the raw file, so the numbers can be audited.
 
 Filters: **service**, **date range**, and **search** (matches service or region).
 The filters are stored in the URL, so a view can be bookmarked or shared.
+
+The UI is plain HTML, CSS and JS with no framework or build step. It has a **light/dark toggle**
+(it follows the system setting and remembers your choice), and it is **responsive**: on a phone the
+filters stack and the service table becomes cards. Status is always shown with an icon
+and a label, never colour alone.
 
 ## API
 
