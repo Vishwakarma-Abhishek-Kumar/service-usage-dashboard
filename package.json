@@ -1,0 +1,13 @@
+{
+  "name": "service-usage-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Morning check page for 30 days of service usage data. No dependencies.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

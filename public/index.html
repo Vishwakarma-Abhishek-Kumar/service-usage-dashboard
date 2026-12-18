@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service health · morning check</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Service health</h1>
+      <p class="sub" id="range">Loading…</p>
+    </div>
+    <form id="filters" class="filters" autocomplete="off">
+      <label>Service
+        <select name="service" id="service"><option value="">All services</option></select>
+      </label>
+      <label>From <input type="date" name="from" id="from"></label>
+      <label>To <input type="date" name="to" id="to"></label>
+      <label>Search <input type="search" name="q" id="q" placeholder="service or region"></label>
+      <button type="button" id="reset">Reset</button>
+    </form>
+  </header>
+
+  <main>
+    <p id="error" class="error" hidden></p>
+
+    <section aria-labelledby="alerts-h">
+      <h2 id="alerts-h" class="visually-hidden">What needs attention</h2>
+      <div id="alerts"></div>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Key numbers"></section>
+
+    <section>
+      <h2>Services <span class="hint">sorted by severity · click a row to focus</span></h2>
+      <div class="table-wrap"><table id="services"></table></div>
+    </section>
+
+    <section id="daily-section" hidden>
+      <h2 id="daily-h">Daily</h2>
+      <div class="table-wrap"><table id="daily"></table></div>
+    </section>
+
+    <section>
+      <details id="notes">
+        <summary>Data notes: <span id="notes-count">…</span> fixes applied to the raw file</summary>
+        <ul id="notes-list"></ul>
+      </details>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
