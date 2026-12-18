@@ -1,5 +1,7 @@
 'use strict';
 // Zero-dependency API + static file server. Data is loaded and cleaned once at start.
+// createHandler() is the whole app as one (req, res) function: the local server
+// below wraps it, and api/index.js exports it as a Vercel serverless function.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -9,7 +11,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function createServer(raw = loadRaw()) {
+function createHandler(raw = loadRaw()) {
   const { rows, issues } = clean(raw);
   const services = [...new Set(rows.map((r) => r.service))].sort();
 
@@ -38,7 +40,7 @@ function createServer(raw = loadRaw()) {
     '/api/issues': () => issues,
   };
 
-  return http.createServer((req, res) => {
+  return (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const send = (code, body, type = 'application/json') => {
       res.writeHead(code, { 'Content-Type': type + '; charset=utf-8' });
@@ -63,7 +65,11 @@ function createServer(raw = loadRaw()) {
       res.writeHead(200, { 'Content-Type': (TYPES[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8' });
       res.end(buf);
     });
-  });
+  };
+}
+
+function createServer(raw) {
+  return http.createServer(createHandler(raw));
 }
 
 if (require.main === module) {
@@ -71,4 +77,4 @@ if (require.main === module) {
   createServer().listen(port, () => console.log(`Service usage dashboard: http://localhost:${port}`));
 }
 
-module.exports = { createServer };
+module.exports = { createHandler, createServer };

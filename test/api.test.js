@@ -44,3 +44,19 @@ test('static files cannot escape public/', async () => {
   const r = await fetch(base + '/..%2fserver.js');
   assert.notEqual(r.status, 200);
 });
+
+test('api/index.js (the Vercel function) answers with the same handler', async () => {
+  const http = require('http');
+  const handler = require('../api/index.js');
+  assert.equal(typeof handler, 'function');
+  const s = http.createServer(handler);
+  await new Promise((r) => s.listen(0, r));
+  try {
+    const r = await fetch(`http://127.0.0.1:${s.address().port}/api/summary?service=search`);
+    const body = await r.json();
+    assert.equal(r.status, 200);
+    assert.equal(body.alerts[0].service, 'search');
+  } finally {
+    s.close();
+  }
+});
