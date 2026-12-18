@@ -5,12 +5,20 @@ for 8 services and tells you within seconds **which service needs action today**
 With the shipped data, that service is **search**: its error rate went from 0.69%
 to 2.70% and its p95 from 271 ms to 1,059 ms over the last 7 days.
 
+**Live:** https://service-usage-dashboard-orpin.vercel.app
+
 ```
 npm start      # http://localhost:3000   (Node 18+, no npm install needed)
-npm test       # 16 tests: data handling + API
+npm test       # 17 tests: data handling + API + the Vercel entry point
 ```
 
 There are no dependencies. You need Node and nothing else.
+
+On Vercel, `public/` is served as static files and every `/api/*` request goes to
+[`api/index.js`](api/index.js), which exports the same request handler `npm start` uses.
+`vercel.json` sets `"framework": null`. Without it, Vercel's automatic detection
+treated `public/app.js` (the browser script) as the server, and every request failed with
+`document is not defined`.
 
 ## What's on the page, top to bottom
 
